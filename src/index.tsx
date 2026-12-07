@@ -44,7 +44,6 @@ interface SystemStatus {
   has_game_profile: boolean;
   language: Lang;
   desktop_on_shutdown: boolean;
-  legacy_shutdown_unit: boolean;
   telemetry: Telemetry;
   device: { product: string; bios: string; kernel: string };
   profile: string;
@@ -240,6 +239,8 @@ const DEBOUNCE_MS = 300;
 
 type TabKey = "perf" | "rgb" | "fan" | "ctrl" | "bat";
 let savedActiveTab: TabKey = "perf";
+// Dropdown kapanınca panel yeniden kurulabiliyor; açık bölümler kaybolmasın.
+const savedOpen = { advanced: false, customRgb: false };
 
 function Content() {
   const runningApp = Router.MainRunningApp;
@@ -250,9 +251,17 @@ function Content() {
   const [loadErr, setLoadErr] = useState<string>("");
   const [actionErr, setActionErr] = useState<string>("");
   const [tab, setTabState] = useState<TabKey>(savedActiveTab);
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showAdvanced, setShowAdvancedState] = useState(savedOpen.advanced);
+  const setShowAdvanced = (v: boolean) => {
+    savedOpen.advanced = v;
+    setShowAdvancedState(v);
+  };
   const [diagPath, setDiagPath] = useState("");
-  const [showCustomRgb, setShowCustomRgb] = useState<boolean>(false);
+  const [showCustomRgb, setShowCustomRgbState] = useState<boolean>(savedOpen.customRgb);
+  const setShowCustomRgb = (v: boolean) => {
+    savedOpen.customRgb = v;
+    setShowCustomRgbState(v);
+  };
   const [profiles, setProfiles] = useState<GameProfileInfo[] | null>(null);
 
   const loadProfiles = async () => {
@@ -776,11 +785,6 @@ function Content() {
           <PanelSectionRow>
             <ToggleField
               label={t("Kapanışta fare moduna al")}
-              description={
-                st.legacy_shutdown_unit
-                  ? t("Eski claw-desktop-on-shutdown servisi de kurulu; çakışmaması için onu devre dışı bırakın.")
-                  : t("Kapatırken kontrolcü desktop moduna geçer; BIOS ve önyükleyicide joystick fare gibi çalışır. Açılışta xinput'a döner.")
-              }
               checked={st.desktop_on_shutdown}
               onChange={async (v) => {
                 setSt({ ...st, desktop_on_shutdown: v });

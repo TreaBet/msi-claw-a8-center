@@ -24,7 +24,6 @@ SHUTDOWN_FLAG = f"{SHUTDOWN_DIR}/desktop-on-shutdown"
 SHUTDOWN_SCRIPT = f"{SHUTDOWN_DIR}/claw-mode"
 SHUTDOWN_UNIT_NAME = "msi-claw-a8-center-mode.service"
 SHUTDOWN_UNIT = f"/etc/systemd/system/{SHUTDOWN_UNIT_NAME}"
-LEGACY_SHUTDOWN_UNIT = "/etc/systemd/system/claw-desktop-on-shutdown.service"
 SHUTDOWN_UNIT_TEXT = f"""[Unit]
 Description=MSI Claw A8 Center: controller xinput at boot, desktop (mouse) at shutdown
 DefaultDependencies=no
@@ -628,7 +627,6 @@ class Plugin:
             "has_game_profile": has_game_profile,
             "language": all_data["global"].get("language", "auto"),
             "desktop_on_shutdown": os.path.exists(SHUTDOWN_FLAG),
-            "legacy_shutdown_unit": os.path.exists(LEGACY_SHUTDOWN_UNIT),
             "telemetry": self._get_telemetry_sync(),
             "device": {
                 "product": read_text("/sys/class/dmi/id/product_name", "Bilinmeyen cihaz"),

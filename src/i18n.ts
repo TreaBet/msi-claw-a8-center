@@ -124,10 +124,6 @@ const EN: Record<string, string> = {
   // Kontrolcü
   "Kontrolcü (M1/M2 ve Titreşim)": "Controller (M1/M2 & Rumble)",
   "Kapanışta fare moduna al": "Mouse mode at shutdown",
-  "Eski claw-desktop-on-shutdown servisi de kurulu; çakışmaması için onu devre dışı bırakın.":
-    "The old claw-desktop-on-shutdown service is also installed; disable it to avoid conflicts.",
-  "Kapatırken kontrolcü desktop moduna geçer; BIOS ve önyükleyicide joystick fare gibi çalışır. Açılışta xinput'a döner.":
-    "At shutdown the controller switches to desktop mode, so the joystick works as a mouse in the BIOS and bootloader. It returns to xinput at boot.",
   "Kapanış ayarı uygulanamadı.": "Could not apply the shutdown setting.",
   "Kontrolcü Modu": "Controller Mode",
   "Gamepad (XInput)": "Gamepad (XInput)",
