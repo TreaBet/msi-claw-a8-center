@@ -55,9 +55,18 @@ and bootloader; at boot it goes back to xinput. Turning the option off only remo
 - Uninstalling the plugin removes the service, the script and the flag file.
 
 ## Install
-**From a zip (any distribution, no build tools):** get `MSI-Claw-A8-Center.zip` from
-Releases (or build it with `scripts/make-zip.sh`), then in Decky: Settings → General →
-Developer mode on → Developer → Install Plugin from ZIP.
+The plugin is not in the Decky store. Install it from GitHub Releases:
+
+**From URL (easiest):** in Decky, Settings → General → turn on Developer mode, then
+Developer → Install Plugin from URL, and paste:
+```
+https://github.com/TreaBet/msi-claw-a8-center/releases/latest/download/MSI-Claw-A8-Center.zip
+```
+The same link always gives the latest version; install it again to update.
+
+**From a zip:** download `MSI-Claw-A8-Center.zip` from
+[Releases](https://github.com/TreaBet/msi-claw-a8-center/releases) (or build it with
+`scripts/make-zip.sh`), then Developer → Install Plugin from ZIP.
 
 **From source** (needs `sudo`; Node/pnpm only if `dist/` is missing):
 ```bash
@@ -67,6 +76,11 @@ git clone https://github.com/TreaBet/msi-claw-a8-center && cd msi-claw-a8-center
 SteamOS: set a password first (`passwd`) so `sudo` works.
 
 Settings from the earlier "Handheld Center" / "claw-center" plugins are copied over on first start.
+
+## About
+Written with AI assistance (Claude) and tested by the author on an MSI Claw A8 running CachyOS.
+Reports from Bazzite and SteamOS users are welcome:
+[open an issue](https://github.com/TreaBet/msi-claw-a8-center/issues).
 
 ## License
 BSD-3-Clause (see LICENSE).
