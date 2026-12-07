@@ -1,0 +1,53 @@
+#!/bin/bash
+# MSI Claw kontrolcu modunu ayarlar: claw-mode xinput|dinput|desktop|toggle
+# Acilista MCU mesgulken (udev M1/M2 yazarken) komut kaybolabiliyor;
+# bu yuzden yazdiktan sonra geri okuyup dogrular, gerekirse tekrar dener.
+SYSFS=$(find /sys/bus/hid/devices/*/gamepad_mode 2>/dev/null | head -1)
+
+if [ "$1" = "toggle" ]; then
+    if [ -n "$SYSFS" ] && [ "$(cat "$SYSFS")" = "desktop" ]; then
+        NEW="xinput"
+    else
+        NEW="desktop"
+    fi
+else
+    NEW="$1"
+fi
+
+raw_write() {
+    local code
+    case "$NEW" in
+        xinput) code='\x02' ;;
+        desktop) code='\x04' ;;
+        *) return 1 ;;
+    esac
+    for d in /sys/class/hidraw/hidraw*; do
+        if grep -qi "0DB0:00001901" "$d/device/uevent" 2>/dev/null; then
+            printf "\x0f\x00\x00\x3c\x24${code}\x00\x00" > "/dev/$(basename "$d")" 2>/dev/null
+        fi
+    done
+}
+
+if [ -z "$SYSFS" ]; then
+    raw_write
+    exit $?
+fi
+
+current() {
+    # Mod degisince aygit yeniden numaralanabilir; yolu her seferinde bul
+    SYSFS=$(find /sys/bus/hid/devices/*/gamepad_mode 2>/dev/null | head -1)
+    [ -n "$SYSFS" ] && cat "$SYSFS" 2>/dev/null
+}
+
+for i in $(seq 1 10); do
+    [ -n "$SYSFS" ] && echo "$NEW" > "$SYSFS" 2>/dev/null
+    sleep 0.5
+    [ "$(current)" = "$NEW" ] && exit 0
+    # Surucu yolu tutmadiysa (onbellek/MCU mesgul) ham komutu dene
+    [ "$i" -ge 3 ] && raw_write
+    sleep 1
+    [ "$(current)" = "$NEW" ] && exit 0
+done
+
+echo "claw-mode: $NEW ayarlanamadi (su an: $(current))" >&2
+exit 1

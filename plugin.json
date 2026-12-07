@@ -1,0 +1,23 @@
+{
+  "name": "MSI Claw A8 Center",
+  "author": "treabet",
+  "flags": [
+    "root"
+  ],
+  "api_version": 1,
+  "publish": {
+    "tags": [
+      "msi",
+      "claw",
+      "claw-a8",
+      "bz2em",
+      "tdp",
+      "rgb",
+      "fan",
+      "controller",
+      "battery"
+    ],
+    "description": "Control center for the MSI Claw A8 (BZ2EM): TDP, fan curve, RGB, M1/M2 remap, rumble, battery and per-game profiles. English and Turkish UI. Works on CachyOS, Bazzite, SteamOS and other Linux distributions with Decky Loader.",
+    "image": ""
+  }
+}
