@@ -33,8 +33,8 @@ Before=inputplumber.service shutdown.target reboot.target halt.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=-{SHUTDOWN_SCRIPT} xinput
-ExecStop=-/bin/sh -c '[ -e {SHUTDOWN_FLAG} ] && {SHUTDOWN_SCRIPT} desktop'
+ExecStart=-/bin/bash {SHUTDOWN_SCRIPT} xinput
+ExecStop=-/bin/bash -c '[ -e {SHUTDOWN_FLAG} ] && /bin/bash {SHUTDOWN_SCRIPT} desktop'
 
 [Install]
 WantedBy=multi-user.target
@@ -852,6 +852,9 @@ class Plugin:
             if read_text(SHUTDOWN_UNIT, "") != SHUTDOWN_UNIT_TEXT.strip():
                 with open(SHUTDOWN_UNIT, "w", encoding="utf-8") as f:
                     f.write(SHUTDOWN_UNIT_TEXT)
+                if shutil.which("restorecon", path=CLEAN_ENV["PATH"]):
+                    # SELinux (Bazzite/Fedora): yeni dosyalara dogru etiketleri ver.
+                    subprocess.run(["restorecon", "-R", SHUTDOWN_DIR, SHUTDOWN_UNIT], env=CLEAN_ENV, timeout=30, check=False)
                 subprocess.run(["systemctl", "daemon-reload"], env=CLEAN_ENV, timeout=30, check=False)
             # "enable --now" ExecStart'i calistirir (xinput), ExecStop'u degil: aninda desktop'a gecmez.
             r = subprocess.run(["systemctl", "enable", "--now", SHUTDOWN_UNIT_NAME],
@@ -915,7 +918,7 @@ class Plugin:
             env = CLEAN_ENV
             try:
                 for mode in ("desktop", "xinput"):
-                    subprocess.run([script, mode], env=env, timeout=40, check=False)
+                    subprocess.run(["/bin/bash", script, mode], env=env, timeout=40, check=False)
                 subprocess.run(["systemctl", "try-restart", "inputplumber.service"], env=env, timeout=30, check=False)
             except (OSError, subprocess.SubprocessError) as e:
                 decky.logger.error(f"Kontrolcu sifirlanamadi: {e}")
@@ -1058,6 +1061,25 @@ class Plugin:
             await asyncio.to_thread(self._ensure_shutdown_unit_sync)
         self._watcher_task = asyncio.create_task(self._sleep_watcher())
         decky.logger.info("MSI Claw A8 Center baslatildi.")
+
+    async def _uninstall(self):
+        """Eklenti kaldirilinca kapanis servisini ve dosyalarini temizler."""
+        def _run():
+            # Once bayrak: "disable --now" ExecStop'u calistirir, desktop moduna gecmesin.
+            try:
+                os.remove(SHUTDOWN_FLAG)
+            except OSError:
+                pass
+            if os.path.exists(SHUTDOWN_UNIT):
+                subprocess.run(["systemctl", "disable", "--now", SHUTDOWN_UNIT_NAME], env=CLEAN_ENV, timeout=30, check=False)
+                try:
+                    os.remove(SHUTDOWN_UNIT)
+                except OSError:
+                    pass
+                subprocess.run(["systemctl", "daemon-reload"], env=CLEAN_ENV, timeout=30, check=False)
+            shutil.rmtree(SHUTDOWN_DIR, ignore_errors=True)
+        await asyncio.to_thread(_run)
+        decky.logger.info("MSI Claw A8 Center kaldirildi; kapanis servisi temizlendi.")
 
     async def _unload(self):
         if getattr(self, "_watcher_task", None):

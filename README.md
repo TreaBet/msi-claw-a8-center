@@ -47,6 +47,13 @@ At shutdown the controller switches to desktop mode, so the joysticks work as a 
 and bootloader; at boot it goes back to xinput. Turning the option off only removes the flag file
 `/etc/msi-claw-a8-center/desktop-on-shutdown`.
 
+- SteamOS and Bazzite keep `/etc` across system updates, so the service survives updates.
+- The script runs through `/bin/bash`, so it does not need the executable bit and works with
+  SELinux on Bazzite (labels are fixed with `restorecon` when available).
+- With the Claw kernel driver it uses `gamepad_mode`; without it, it sends the mode command
+  to the controller over hidraw.
+- Uninstalling the plugin removes the service, the script and the flag file.
+
 ## Install
 **From a zip (any distribution, no build tools):** get `MSI-Claw-A8-Center.zip` from
 Releases (or build it with `scripts/make-zip.sh`), then in Decky: Settings → General →

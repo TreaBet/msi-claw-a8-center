@@ -17,7 +17,8 @@ else
 fi
 
 sudo mkdir -p "$TARGET/dist"
-sudo cp -f plugin.json main.py package.json claw-mode "$TARGET/"
+sudo cp -f plugin.json main.py package.json LICENSE README.md "$TARGET/"
+sudo cp -rf defaults/. "$TARGET/"
 sudo cp -rf dist/* "$TARGET/dist/"
 sudo systemctl restart plugin_loader
 echo "$NAME kuruldu, Decky yeniden baslatildi."

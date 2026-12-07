@@ -1,7 +1,7 @@
 {
   "name": "msi-claw-a8-center",
-  "version": "0.0.1",
-  "description": "A template to quickly create decky plugins from scratch, based on TypeScript and webpack",
+  "version": "0.1.0",
+  "description": "Control center for the MSI Claw A8 (BZ2EM): TDP, fan, RGB, M1/M2, rumble, battery.",
   "type": "module",
   "scripts": {
     "build": "rollup -c",
@@ -10,21 +10,21 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SteamDeckHomebrew/decky-plugin-template.git"
+    "url": "git+https://github.com/TreaBet/msi-claw-a8-center.git"
   },
   "keywords": [
     "decky",
     "plugin",
-    "plugin-template",
-    "steam-deck",
-    "deck"
+    "msi",
+    "claw",
+    "claw-a8"
   ],
-  "author": "You <you@you.tld>",
+  "author": "treabet",
   "license": "BSD-3-Clause",
   "bugs": {
-    "url": "https://github.com/SteamDeckHomebrew/decky-plugin-template/issues"
+    "url": "https://github.com/TreaBet/msi-claw-a8-center/issues"
   },
-  "homepage": "https://github.com/SteamDeckHomebrew/decky-plugin-template#readme",
+  "homepage": "https://github.com/TreaBet/msi-claw-a8-center#readme",
   "devDependencies": {
     "@decky/rollup": "^1.0.2",
     "@decky/ui": "^4.11.0",
